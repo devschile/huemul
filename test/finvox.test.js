@@ -37,53 +37,53 @@ test.afterEach(t => t.context.room.destroy())
 test.serial('finvox dolar entrega el dólar de la fuente nueva', async t => {
   responder()
   const reply = await preguntar(t, 'hubot finvox dolar')
-  t.regex(reply, /^DOLAR: \$1\.035 \(2026-12-01\)\. /)
+  t.regex(reply, /^\*DOLAR\*: \$1\.035 \(01\/12\/2026\)\. /)
 })
 
 test.serial('finvox usd es alias de dolar', async t => {
   responder()
   const reply = await preguntar(t, 'hubot finvox usd')
-  t.regex(reply, /^USD: \$1\.035 \(2026-12-01\)\. /)
+  t.regex(reply, /^\*USD\*: \$1\.035 \(01\/12\/2026\)\. /)
 })
 
 test.serial('finvox uf formatea en pesos chilenos', async t => {
   responder()
   const reply = await preguntar(t, 'hubot finvox uf')
-  t.regex(reply, /^UF: \$41\.447 \(2026-12-01\)\. /)
+  t.regex(reply, /^\*UF\*: \$41\.447 \(01\/12\/2026\)\. /)
 })
 
 test.serial('finvox euro y eur entregan el euro', async t => {
   responder()
   const euro = await preguntar(t, 'hubot finvox euro')
-  t.regex(euro, /^EURO: \$1\.125 \(2026-12-01\)\. /)
+  t.regex(euro, /^\*EURO\*: \$1\.125 \(01\/12\/2026\)\. /)
 
   responder()
   const eur = await preguntar(t, 'hubot finvox eur')
-  t.regex(eur, /^EUR: \$1\.125 \(2026-12-01\)\. /)
+  t.regex(eur, /^\*EUR\*: \$1\.125 \(01\/12\/2026\)\. /)
 })
 
 test.serial('finvox ipc entrega el porcentaje', async t => {
   responder()
   const reply = await preguntar(t, 'hubot finvox ipc')
-  t.regex(reply, /^IPC: 0\.5% \(2026-10-01\)\. /)
+  t.regex(reply, /^\*IPC\*: 0\.5% \(01\/10\/2026\)\. /)
 })
 
 test.serial('finvox utm formatea en pesos chilenos', async t => {
   responder()
   const reply = await preguntar(t, 'hubot finvox utm')
-  t.regex(reply, /^UTM: \$72\.802 \(2026-12-01\)\. /)
+  t.regex(reply, /^\*UTM\*: \$72\.802 \(01\/12\/2026\)\. /)
 })
 
 test.serial('finvox getonbrd calcula desde el dólar', async t => {
   responder()
   const reply = await preguntar(t, 'hubot finvox getonbrd')
-  t.regex(reply, /^GETONBRD: 1₲ = \$1\.272\.854 \(2026-12-01\)\. /)
+  t.regex(reply, /^\*GETONBRD\*: 1₲ = \$1\.272\.854 \(01\/12\/2026\)\. /)
 })
 
 test.serial('finvox huemulcoin calcula desde el dólar', async t => {
   responder()
   const reply = await preguntar(t, 'hubot finvox huemulcoin')
-  t.regex(reply, /^HUEMULCOIN: 1ℌℭ = US\$0\.97 \(2026-12-01\)\. /)
+  t.regex(reply, /^\*HUEMULCOIN\*: 1ℌℭ = US\$0\.97 \(01\/12\/2026\)\. /)
 })
 
 test.serial('finvox con comando desconocido muestra la ayuda', async t => {

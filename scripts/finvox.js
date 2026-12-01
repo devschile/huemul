@@ -19,11 +19,11 @@ const CLP = require('numbertoclpformater').numberToCLPFormater
 const API_URL = process.env.FINVOX_API_URL || 'https://api.boostr.cl/economy/indicators.json'
 const TIMEOUT_MS = Number(process.env.FINVOX_TIMEOUT_MS) || 8000
 const mensajes = [
-  'Aunque te esfuerces, seguirás siendo pobre. :poop:',
-  'Los políticos ganan más que tú y más encima nos roban. Y no pueden irse presos. ¡Ánimo! :monkey:',
-  'La economía seguirá mal para ti, pero no para tu AFP. :moneybag:',
-  'Algún día saldrás de la clase media. Partiste a jugarte un LOTO. :alien:',
-  'Todos los días suben los precios, y no tu sueldo. :money_with_wings:'
+  'Trabaja no más: tu jubilación va a alcanzar para una once con pan duro. :bread:',
+  'Sube la UF, sube la luz, sube el pan; tu sueldo sigue mirando desde la vereda. :chart_with_upwards_trend:',
+  'El arriendo sube cada año y tu sueldo cada dos; adivina quién gana. :house:',
+  'Tu AFP pierde plata, pero la comisión se cobra puntual. Todo un sistema. :moneybag:',
+  'No te enfermes: la Isapre ya se gastó el sueldo de este mes. :hospital:'
 ]
 const indicadores = ['uf', 'dolar', 'usd', 'euro', 'eur', 'ipc', 'utm', 'getonbrd', 'huemulcoin']
 const claves = {
@@ -99,9 +99,9 @@ module.exports = robot => {
         salida = CLP(valor)
       }
 
-      const date = item.date || ''
+      const fecha = item.date ? String(item.date).slice(0, 10).split('-').reverse().join('/') : ''
       const mensaje = res.random(mensajes)
-      res.send(`${indicador.toUpperCase()}: ${salida}${date ? ` (${date})` : ''}. ${mensaje}`)
+      res.send(`*${indicador.toUpperCase()}*: ${salida}${fecha ? ` (${fecha})` : ''}. ${mensaje}`)
     })
   })
 }
