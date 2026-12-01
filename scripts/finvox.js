@@ -42,7 +42,7 @@ const numberWithCommas = number => number.toString().replace(/\B(?=(\d{3})+(?!\d
 
 const numberSplitDecimal = number => {
   const d = Math.pow(10, 2)
-  return (parseInt(number * d, 10) / d).toFixed(number)
+  return (Math.round(number * d) / d).toFixed(2)
 }
 
 module.exports = robot => {

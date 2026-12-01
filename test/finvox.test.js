@@ -83,7 +83,7 @@ test.serial('finvox getonbrd calcula desde el dólar', async t => {
 test.serial('finvox huemulcoin calcula desde el dólar', async t => {
   responder()
   const reply = await preguntar(t, 'hubot finvox huemulcoin')
-  t.regex(reply, /^HUEMULCOIN: 1ℌℭ = US\$\d+ \(2026-12-01\)\. /)
+  t.regex(reply, /^HUEMULCOIN: 1ℌℭ = US\$0\.97 \(2026-12-01\)\. /)
 })
 
 test.serial('finvox con comando desconocido muestra la ayuda', async t => {
