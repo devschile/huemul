@@ -13,7 +13,7 @@
 //
 // Commands:
 //   hubot cripto - Lista todas las criptomonedas en CLP
-//   hubot cripto <moneda> - Precio de una moneda (btc, eth, ltc, bch, dash, xrp, trx)
+//   hubot cripto <moneda> - Precio de una moneda (btc, eth, ltc, bch, dash, xrp, trx, xno)
 //   hubot cripto help - Muestra esta ayuda
 //
 // Author:
@@ -33,7 +33,8 @@ const MONEDAS = [
   { id: 'bitcoin-cash', sigla: 'BCH', nombre: 'Bitcoin Cash', alias: ['bch', 'bitcoin-cash', 'bitcoincash'] },
   { id: 'dash', sigla: 'DASH', nombre: 'Dash', alias: ['dash'] },
   { id: 'ripple', sigla: 'XRP', nombre: 'XRP', alias: ['xrp', 'ripple'] },
-  { id: 'tron', sigla: 'TRX', nombre: 'TRON', alias: ['trx', 'tron'] }
+  { id: 'tron', sigla: 'TRX', nombre: 'TRON', alias: ['trx', 'tron'] },
+  { id: 'nano', sigla: 'XNO', nombre: 'Nano', alias: ['xno', 'nano'] }
 ]
 
 const SIN_MERCADO = {

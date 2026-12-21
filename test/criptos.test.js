@@ -26,7 +26,8 @@ const payload = [
   coin('tron', 272.45, -6.02557, -11.963),
   coin('bitcoin-cash', 174822, -17.43066, -20.6379),
   coin('litecoin', 35171, -14.54174, -26.0747),
-  coin('dash', 28743, -12.89593, -24.5332)
+  coin('dash', 28743, -12.89593, -24.5332),
+  coin('nano', 207.31, -3.18245, -9.4401)
 ]
 
 const precios = () => nock(API).get(PATH).reply(200, payload)
@@ -65,11 +66,12 @@ test.serial('cripto sin parametro lista todas las monedas en CLP', async t => {
   t.true(reply.text.includes('💸 *Criptos en CLP*'))
   t.true(reply.text.includes('BTC Bitcoin: CLP $45.713.578'))
   t.true(reply.text.includes('TRX TRON: CLP $272'))
+  t.true(reply.text.includes('XNO Nano: CLP $207'))
   t.true(reply.text.includes('huemul cripto btc'))
 
   const card = reply.attachments[0]
   t.is(card.title, '💸 Criptos en CLP')
-  t.is(card.fields.length, 7)
+  t.is(card.fields.length, 8)
   t.is(card.fields[0].title, 'BTC · Bitcoin')
   t.true(card.fields[0].value.includes('CLP $45.713.578'))
   t.true(card.text.includes('04/12 23:24'), card.text)
@@ -129,12 +131,22 @@ test.serial('cripto acepta la sigla en mayusculas y el nombre completo', async t
   t.is(nombre.attachments[0].title, 'Litecoin (LTC)')
 })
 
+test.serial('cripto xno y nano responden con Nano', async t => {
+  precios()
+  const sigla = await preguntar(t, 'hubot cripto xno')
+  t.is(sigla.attachments[0].title, 'Nano (XNO)')
+
+  precios()
+  const nombre = await preguntar(t, 'hubot cripto nano')
+  t.is(nombre.attachments[0].title, 'Nano (XNO)')
+})
+
 test.serial('cripto help lista los comandos y monedas', async t => {
   const reply = await preguntar(t, 'hubot cripto help')
 
   t.true(reply.includes('*Criptos en pesos chilenos*'))
   t.true(reply.includes('`huemul cripto` - lista todas las monedas'))
-  t.true(reply.includes('`btc`, `eth`, `ltc`, `bch`, `dash`, `xrp`, `trx`'))
+  t.true(reply.includes('`btc`, `eth`, `ltc`, `bch`, `dash`, `xrp`, `trx`, `xno`'))
 })
 
 test.serial('cripto con moneda desconocida no consulta la API', async t => {
