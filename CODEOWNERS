@@ -16,6 +16,8 @@ scripts/awesome.js @juanbrujo
 test/awesome.test.js @juanbrujo
 scripts/beneficios.js @juanbrujo
 test/beneficios.test.js @juanbrujo
+scripts/bienvenida.js @juanbrujo
+test/bienvenida.test.js @juanbrujo
 scripts/bip.js @juanbrujo
 test/bip.test.js @juanbrujo
 scripts/bitbucket-status.js @raerpo
@@ -158,8 +160,6 @@ test/html/recetas-* @juanbrujo
 test/recetas.test.js @juanbrujo
 scripts/rut.js @juanbrujo
 test/rut.test.js @juanbrujo
-scripts/saluda.js @juanbrujo
-test/saluda.test.js @juanbrujo
 scripts/sarcarmo.js @madkoding
 test/sarcarmo.test.js @madkoding
 scripts/siglas.js @juanbrujo
