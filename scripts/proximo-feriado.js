@@ -47,30 +47,50 @@ function sarcasticWeekendMessage (weekday) {
   return null
 }
 
+const FETCH_ERROR = 'No se pudo obtener la información de los feriados. Intenta más tarde.'
+const PARSE_ERROR = 'Error al procesar la información de los feriados.'
+
 function normalizeHolidays (feriadosData) {
   const feriadosPorMes = feriadosData.feriados || {}
   const feriados = Object.values(feriadosPorMes).reduce((acc, arr) => acc.concat(arr), [])
-  return feriados.map(f => {
-    const mes = String(f.mes).padStart(2, '0')
-    const dia = String(f.dia).padStart(2, '0')
-    return {
-      ...f,
-      date: `${feriadosData.year}-${mes}-${dia}`,
-      title: f.descripcion
-    }
-  })
+  return feriados
+    .map(f => {
+      const mes = String(f.mes).padStart(2, '0')
+      const dia = String(f.dia).padStart(2, '0')
+      return {
+        ...f,
+        date: `${feriadosData.year}-${mes}-${dia}`,
+        title: f.descripcion
+      }
+    })
+    .sort((a, b) => a.date.localeCompare(b.date))
 }
 
-function buildNextHolidayMessage (feriadosData, today, randomFn = Math.random) {
-  const feriadosConFecha = normalizeHolidays(feriadosData)
-  const nextHoliday = feriadosConFecha.find(h => moment(h.date).isSameOrAfter(today, 'day'))
-  if (!nextHoliday) {
-    return 'No hay más feriados este año. ¡A trabajar, proletario!'
-  }
-  const holidayDate = moment(nextHoliday.date)
-  const daysDiff = holidayDate.diff(today, 'days')
+function holidayLabel (holiday) {
+  const holidayDate = moment(holiday.date)
   const dayOfWeek = holidayDate.day()
   const humanDate = `${humanizeDay(dayOfWeek)} ${holidayDate.date()} de ${humanizeMonth(holidayDate.format('MM'))}`
+  return { holidayDate, dayOfWeek, humanDate }
+}
+
+function buildHolidayMessage (holidays, today, randomFn = Math.random) {
+  const startOfToday = moment(today).startOf('day')
+  const todaysHoliday = holidays.find(h => moment(h.date).isSame(startOfToday, 'day'))
+  const nextHoliday = holidays.find(h => moment(h.date).isAfter(startOfToday, 'day'))
+  const lines = []
+
+  if (todaysHoliday) {
+    const { humanDate } = holidayLabel(todaysHoliday)
+    lines.push(`Hoy es feriado: *${humanDate}* (${todaysHoliday.title}).`)
+  }
+
+  if (!nextHoliday) {
+    if (lines.length) return lines.join('\n')
+    return 'No hay más feriados este año. ¡A trabajar, proletario!'
+  }
+
+  const { holidayDate, dayOfWeek, humanDate } = holidayLabel(nextHoliday)
+  const daysDiff = holidayDate.diff(startOfToday, 'days')
   let message = `El próximo feriado es el *${humanDate}* (${nextHoliday.title}). Quedan *${daysDiff} día${daysDiff === 1 ? '' : 's'}*.`
   const sarcastic = sarcasticWeekendMessage(dayOfWeek)
   if (sarcastic) {
@@ -79,25 +99,52 @@ function buildNextHolidayMessage (feriadosData, today, randomFn = Math.random) {
     const randomMsg = nerdMessages[Math.floor(randomFn() * nerdMessages.length)]
     message += `\n${randomMsg}`
   }
-  return message
+  lines.push(message)
+  return lines.join('\n')
+}
+
+function buildNextHolidayMessage (feriadosData, today, randomFn = Math.random) {
+  return buildHolidayMessage(normalizeHolidays(feriadosData), today, randomFn)
+}
+
+function fetchHolidays (robot, year, done) {
+  robot.http(`https://feriados.devschile.cl/api/holidays/${year}`).get()(function (err, res, body) {
+    if (err || res.statusCode !== 200) {
+      return done(new Error('fetch'))
+    }
+    let feriadosData
+    try {
+      feriadosData = JSON.parse(body)
+    } catch (e) {
+      return done(new Error('parse'))
+    }
+    done(null, feriadosData)
+  })
 }
 
 module.exports = function (robot) {
   robot.respond(/pr(o|ó)ximo feriado/i, function (msg) {
     const today = moment()
+    const startOfToday = today.clone().startOf('day')
     const currentYear = today.year()
-    robot.http(`https://feriados.devschile.cl/api/holidays/${currentYear}`).get()(function (err, res, body) {
-      if (err || res.statusCode !== 200) {
-        return msg.send('No se pudo obtener la información de los feriados. Intenta más tarde.')
+
+    fetchHolidays(robot, currentYear, function (err, feriadosData) {
+      if (err) {
+        return msg.send(err.message === 'parse' ? PARSE_ERROR : FETCH_ERROR)
       }
-      let feriadosData
-      try {
-        feriadosData = JSON.parse(body)
-      } catch (e) {
-        return msg.send('Error al procesar la información de los feriados.')
+      const holidays = normalizeHolidays(feriadosData)
+      const hasUpcoming = holidays.some(h => moment(h.date).isAfter(startOfToday, 'day'))
+      if (hasUpcoming) {
+        return msg.send(buildHolidayMessage(holidays, today))
       }
-      const message = buildNextHolidayMessage(feriadosData, today)
-      msg.send(message)
+      // No quedan feriados en el año en curso: se busca el primero del año siguiente
+      fetchHolidays(robot, currentYear + 1, function (nextErr, nextData) {
+        if (nextErr) {
+          return msg.send(buildHolidayMessage(holidays, today))
+        }
+        const allHolidays = holidays.concat(normalizeHolidays(nextData))
+        msg.send(buildHolidayMessage(allHolidays, today))
+      })
     })
   })
 }
@@ -107,6 +154,7 @@ module.exports._test = {
   humanizeDay,
   sarcasticWeekendMessage,
   normalizeHolidays,
+  buildHolidayMessage,
   buildNextHolidayMessage,
   nerdMessages
 }
